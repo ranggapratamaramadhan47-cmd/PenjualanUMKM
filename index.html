@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<!--
+  =====================================================
+  NAMA    : Sistem Penjualan UMKM
+  KELAS   : XI TKJ 1
+  MAPEL   : Pemrograman Web
+  DESKRIPSI: Sistem kasir sederhana untuk UMKM
+             Fitur: Produk, Stok, Transaksi, Laporan
+  =====================================================
+-->
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Sistem Penjualan UMKM - Toko Berkah Jaya</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ================================================
+       VARIABEL WARNA & UKURAN
+       Tema: Teal / Hijau Tosca (bukan ungu)
+    ================================================ */
+    :root {
+      --hijau       : #0ea5a0;
+      --hijau-gelap : #0c8a86;
+      --hijau-muda  : #e0f7f6;
+      --hijau-glow  : rgba(14, 165, 160, 0.25);
+
+      --bg          : #f0fafa;
+      --putih       : #ffffff;
+      --surface     : #f7fefe;
+      --border      : #c9eaea;
+
+      --teks        : #0f2f2f;
+      --teks2       : #4a7070;
+      --teks3       : #8aabab;
+
+      --merah       : #f43f5e;
+      --kuning      : #f59e0b;
+      --biru        : #3b82f6;
+      --orange      : #f97316;
+
+      --sidebar-w   : 225px;
+      --topbar-h    : 60px;
+      --botnav-h    : 62px;
+      --radius      : 12px;
+      --radius-sm   : 8px;
+    }
+
+    /* ================================================
+       RESET DASAR
+    ================================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--teks);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ================================================
+       LAYOUT UTAMA (Sidebar + Main)
+    ================================================ */
+    .wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ================================================
+       SIDEBAR
+    ================================================ */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--putih);
+      border-right: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 200;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      box-shadow: 2px 0 15px rgba(14, 165, 160, 0.08);
+    }
+
+    /* Logo / Header Sidebar */
+    .sidebar-logo {
+      padding: 20px 18px;
+      border-bottom: 2px solid var(--border);
+      background: linear-gradient(135deg, var(--hijau), var(--hijau-gelap));
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-logo h1 {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .sidebar-logo p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 2px;
+    }
+
+    /* Navigasi Sidebar */
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 10px;
+    }
+
+    .nav-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--teks3);
+      padding: 10px 10px 5px;
+      text-transform: uppercase;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--teks2);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      margin-bottom: 3px;
+      border: 2px solid transparent;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-btn:hover {
+      background: var(--hijau-muda);
+      color: var(--hijau);
+    }
+
+    .nav-btn.aktif {
+      background: linear-gradient(135deg, var(--hijau-muda), #ccf2f1);
+      color: var(--hijau);
+      border-color: rgba(14, 165, 160, 0.3);
+      font-weight: 700;
+    }
+
+    .nav-btn .ikon {
+      font-size: 16px;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* Footer Sidebar (Info Toko) */
+    .sidebar-footer {
+      padding: 14px;
+      border-top: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .info-toko {
+      background: var(--hijau-muda);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .info-toko .nama {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+
+    .info-toko .jenis {
+      font-size: 10px;
+      color: var(--teks3);
+      margin-top: 2px;
+    }
+
+    /* ================================================
+       AREA KONTEN UTAMA
+    ================================================ */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--putih);
+      border-bottom: 2px solid var(--border);
+      padding: 0 20px;
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(14, 165, 160, 0.06);
+      flex-shrink: 0;
+    }
+
+    .topbar-kiri {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Tombol menu (tampil di HP) */
+    .tombol-menu {
+      display: none;
+      width: 36px;
+      height: 36px;
+      background: var(--hijau-muda);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--hijau);
+      font-size: 18px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .topbar h2 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--teks);
+      white-space: nowrap;
+    }
+
+    .topbar p {
+      font-size: 11px;
+      color: var(--teks3);
+      margin-top: 1px;
+    }
+
+    .topbar-tanggal {
+      font-size: 11px;
+      color: var(--teks3);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Isi Halaman */
+    .konten {
+      padding: 18px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: hidden;
+    }
+
+    /* Overlay (untuk sidebar mobile) */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 150;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay.aktif {
+      display: block;
+    }
+
+    /* ================================================
+       HALAMAN / PAGE SYSTEM
+       Hanya halaman aktif yang tampil
+    ================================================ */
+    .halaman {
+      display: none;
+      animation: muncul 0.25s ease;
+    }
+
+    .halaman.aktif {
+      display: block;
+    }
+
+    @keyframes muncul {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================
+       KARTU STATISTIK
+    ================================================ */
+    .grid-stat {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kartu-stat {
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: default;
+    }
+
+    .kartu-stat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(14, 165, 160, 0.12);
+    }
+
+    /* Lingkaran dekorasi di pojok kartu */
+    .kartu-stat::after {
+      content: '';
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      opacity: 0.1;
+    }
+
+    .kartu-stat.hijau  ::after { background: var(--hijau); }
+    .kartu-stat.merah  ::after { background: var(--merah); }
+    .kartu-stat.kuning ::after { background: var(--kuning); }
+    .kartu-stat.biru   ::after { background: var(--biru); }
+
+    /* Garis aksen atas */
+    .kartu-stat::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .kartu-stat.hijau::before  { background: var(--hijau); }
+    .kartu-stat.merah::before  { background: var(--merah); }
+    .kartu-stat.kuning::before { background: var(--kuning); }
+    .kartu-stat.biru::before   { background: var(--biru); }
+
+    .stat-ikon  { font-size: 20px; margin-bottom: 8px; }
+    .stat-label { font-size: 10px; color: var(--teks3); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+    .stat-nilai { font-size: 22px; font-weight: 900; color: var(--teks); margin-top: 4px; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+    .stat-sub   { font-size: 10px; color: var(--teks3); margin-top: 4px; font-weight: 600; }
+
+    /* ================================================
+       KARTU UMUM (Card)
+    ================================================ */
+    .kartu {
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .kartu-header {
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .kartu-header h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+
+    .kartu-header p {
+      font-size: 11px;
+      color: var(--teks3);
+      margin-top: 1px;
+    }
+
+    /* ================================================
+       TABEL
+    ================================================ */
+    .tabel-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+    }
+
+    thead th {
+      background: var(--surface);
+      padding: 9px 14px;
+      text-align: left;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--teks3);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--teks);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: var(--hijau-muda);
+    }
+
+    /* ================================================
+       BADGE / TAG
+    ================================================ */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-hijau  { background: rgba(14,165,160,0.12);  color: var(--hijau); }
+    .badge-merah  { background: rgba(244,63,94,0.12);   color: var(--merah); }
+    .badge-kuning { background: rgba(245,158,11,0.12);  color: var(--kuning); }
+    .badge-biru   { background: rgba(59,130,246,0.12);  color: var(--biru); }
+    .badge-orange { background: rgba(249,115,22,0.12);  color: var(--orange); }
+
+    /* ================================================
+       TOMBOL (Button)
+    ================================================ */
+    .tombol {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s ease;
+      font-family: 'Nunito', sans-serif;
+      white-space: nowrap;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tombol-utama {
+      background: var(--hijau);
+      color: #fff;
+      box-shadow: 0 3px 10px var(--hijau-glow);
+    }
+
+    .tombol-utama:hover {
+      background: var(--hijau-gelap);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 16px var(--hijau-glow);
+    }
+
+    .tombol-biasa {
+      background: var(--hijau-muda);
+      color: var(--teks2);
+      border: 2px solid var(--border);
+    }
+
+    .tombol-biasa:hover {
+      color: var(--hijau);
+      border-color: var(--hijau);
+    }
+
+    .tombol-hapus {
+      background: rgba(244,63,94,0.1);
+      color: var(--merah);
+      border: 2px solid rgba(244,63,94,0.2);
+    }
+
+    .tombol-hapus:hover {
+      background: var(--merah);
+      color: #fff;
+    }
+
+    .tombol-sukses {
+      background: rgba(14,165,160,0.1);
+      color: var(--hijau);
+      border: 2px solid rgba(14,165,160,0.25);
+    }
+
+    .tombol-sukses:hover {
+      background: var(--hijau);
+      color: #fff;
+    }
+
+    .tombol-kecil {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .tombol-ikon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ================================================
+       SEARCH BAR
+    ================================================ */
+    .search-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .search-box input {
+      padding-left: 32px;
+    }
+
+    .search-box::before {
+      content: '🔍';
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ================================================
+       FORM INPUT
+    ================================================ */
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teks2);
+      margin-bottom: 5px;
+      letter-spacing: 0.2px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      color: var(--teks);
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      transition: border-color 0.18s;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--hijau);
+      background: var(--putih);
+      box-shadow: 0 0 0 3px rgba(14, 165, 160, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ================================================
+       MODAL (Popup)
+    ================================================ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 1000;
+      align-items: flex-end;
+      justify-content: center;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.aktif {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: naik 0.25s ease;
+    }
+
+    @keyframes naik {
+      from { transform: translateY(40px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--putih);
+      z-index: 1;
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--teks);
+    }
+
+    .modal-tutup {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--hijau-muda);
+      border: none;
+      color: var(--teks2);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-tutup:hover {
+      background: var(--merah);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      position: sticky;
+      bottom: 0;
+      background: var(--putih);
+    }
+
+    /* ================================================
+       HALAMAN TRANSAKSI - GRID PRODUK
+    ================================================ */
+    .layout-transaksi {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-produk {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .kartu-produk {
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .kartu-produk:hover:not(.habis) {
+      border-color: var(--hijau);
+      box-shadow: 0 4px 14px var(--hijau-glow);
+      transform: translateY(-2px);
+    }
+
+    .kartu-produk:active:not(.habis) {
+      transform: scale(0.96);
+    }
+
+    .kartu-produk.habis {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .kartu-produk .emoji    { font-size: 28px; margin-bottom: 6px; }
+    .kartu-produk .nama     { font-size: 11px; font-weight: 700; margin-bottom: 3px; line-height: 1.3; color: var(--teks); }
+    .kartu-produk .harga    { font-size: 12px; color: var(--hijau); font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .kartu-produk .sisa-stok { font-size: 10px; color: var(--teks3); margin-top: 3px; }
+
+    /* ================================================
+       PANEL KERANJANG BELANJA
+    ================================================ */
+    .panel-keranjang {
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: sticky;
+      top: 68px;
+    }
+
+    .keranjang-header {
+      padding: 13px 16px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--hijau), var(--hijau-gelap));
+      cursor: pointer;
+    }
+
+    .keranjang-header h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .keranjang-header .jml-item {
+      font-size: 11px;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .keranjang-isi {
+      padding: 8px 14px;
+      min-height: 60px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    /* Item di keranjang */
+    .item-keranjang {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-keranjang:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-nama {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teks);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-harga {
+      font-size: 10px;
+      color: var(--teks3);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 1px;
+    }
+
+    /* Kontrol qty (+/-) */
+    .kontrol-qty {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-qty {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--hijau-muda);
+      border: 2px solid var(--border);
+      color: var(--hijau);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .btn-qty:hover {
+      background: var(--hijau);
+      border-color: var(--hijau);
+      color: #fff;
+    }
+
+    .angka-qty {
+      font-size: 12px;
+      font-weight: 800;
+      width: 18px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--teks);
+    }
+
+    .btn-hapus-item {
+      background: none;
+      border: none;
+      color: var(--teks3);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 2px;
+      flex-shrink: 0;
+      transition: color 0.12s;
+    }
+
+    .btn-hapus-item:hover {
+      color: var(--merah);
+    }
+
+    /* Footer keranjang (total & bayar) */
+    .keranjang-footer {
+      padding: 13px 16px;
+      border-top: 2px solid var(--border);
+      background: var(--surface);
+    }
+
+    .baris-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--teks2);
+      margin-bottom: 5px;
+    }
+
+    .baris-total.besar {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--teks);
+      font-family: 'JetBrains Mono', monospace;
+      border-top: 2px solid var(--border);
+      padding-top: 8px;
+      margin-top: 4px;
+    }
+
+    /* Tampilan saat keranjang kosong */
+    .keranjang-kosong {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--teks3);
+    }
+
+    .keranjang-kosong .ikon-kosong { font-size: 32px; margin-bottom: 6px; }
+    .keranjang-kosong p { font-size: 11px; font-weight: 600; }
+
+    /* ================================================
+       HALAMAN LAPORAN - FILTER
+    ================================================ */
+    .laporan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-wrap {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-wrap input,
+    .filter-wrap select {
+      width: auto;
+      min-width: 110px;
+      font-size: 12px;
+    }
+
+    /* ================================================
+       NOTIFIKASI (Toast)
+    ================================================ */
+    .notifikasi {
+      position: fixed;
+      bottom: 80px;
+      right: 16px;
+      background: var(--putih);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 9999;
+      animation: notifMuncul 0.22s ease;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+      max-width: 280px;
+      word-break: break-word;
+    }
+
+    .notifikasi.sukses { border-left: 4px solid var(--hijau); }
+    .notifikasi.error  { border-left: 4px solid var(--merah); }
+
+    @keyframes notifMuncul {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================================================
+       BOTTOM NAVIGATION (hanya muncul di HP)
+    ================================================ */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--putih);
+      border-top: 2px solid var(--border);
+      height: var(--botnav-h);
+      z-index: 200;
+      padding: 0 4px;
+    }
+
+    .bn-list {
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .bn-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--teks3);
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+      padding: 6px 2px;
+    }
+
+    .bn-item:active { background: var(--hijau-muda); }
+
+    .bn-item.aktif {
+      color: var(--hijau);
+    }
+
+    .bn-item .bn-ikon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* ================================================
+       FONT MONOSPACE (untuk angka)
+    ================================================ */
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ================================================
+       RESPONSIVE - TABLET (max 900px)
+    ================================================ */
+    @media (max-width: 900px) {
+      .grid-stat {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .layout-transaksi {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-keranjang {
+        position: relative;
+        top: auto;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* ================================================
+       RESPONSIVE - HP/MOBILE (max 640px)
+    ================================================ */
+    @media (max-width: 640px) {
+      /* Sidebar disembunyikan, muncul saat tombol diklik */
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.aktif {
+        transform: translateX(0);
+      }
+
+      /* Main tidak pakai margin kiri */
+      .main {
+        margin-left: 0;
+        padding-bottom: var(--botnav-h);
+      }
+
+      /* Tampilkan tombol menu & bottom nav */
+      .tombol-menu { display: flex; }
+      .bottom-nav  { display: block; }
+      .topbar-tanggal { display: none; }
+
+      .topbar { padding: 0 10px; }
+      .topbar h2 { font-size: 13px; }
+
+      .konten { padding: 10px; }
+
+      /* Stat 2 kolom */
+      .grid-stat {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .stat-nilai { font-size: 18px; }
+      .stat-ikon  { font-size: 16px; margin-bottom: 4px; }
+      .kartu-stat { padding: 11px; }
+
+      /* Form 1 kolom */
+      .form-row { grid-template-columns: 1fr; }
+
+      /* Grid produk 2 kolom */
+      .grid-produk {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .kartu-produk .emoji { font-size: 24px; }
+      .kartu-produk .nama  { font-size: 10px; }
+
+      /* Panel keranjang sebagai bottom sheet di HP */
+      .panel-keranjang {
+        position: fixed;
+        bottom: var(--botnav-h);
+        left: 0;
+        right: 0;
+        z-index: 90;
+        border-radius: var(--radius) var(--radius) 0 0;
+        box-shadow: 0 -6px 24px rgba(0,0,0,0.15);
+        transform: translateY(calc(100% - 50px));
+        transition: transform 0.28s ease;
+        max-height: 70vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .panel-keranjang.aktif {
+        transform: translateY(0);
+      }
+
+      .keranjang-isi  { overflow-y: auto; flex: 1; }
+      .keranjang-footer { flex-shrink: 0; }
+
+      /* Laporan header */
+      .laporan-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .filter-wrap { width: 100%; }
+      .filter-wrap input { flex: 1; min-width: 90px; }
+
+      /* Notifikasi posisi */
+      .notifikasi {
+        bottom: calc(var(--botnav-h) + 10px);
+        right: 10px;
+        left: 10px;
+        max-width: 100%;
+      }
+    }
+
+    /* ================================================
+       PRINT STYLE (untuk cetak laporan)
+    ================================================ */
+    @media print {
+      .sidebar, .topbar, .bottom-nav, .no-print, .tombol-menu {
+        display: none !important;
+      }
+
+      .main {
+        margin-left: 0;
+        padding-bottom: 0;
+      }
+
+      body { background: #fff; }
+
+      .halaman             { display: none !important; }
+      #halaman-laporan    { display: block !important; }
+
+      .kartu  { border: 1px solid #ccc; }
+      thead th { background: #f0f0f0; color: #333; }
+      tbody td { color: #333; font-size: 11px; }
+      .tombol  { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Overlay untuk sidebar di HP -->
+  <div class="overlay" id="overlay" onclick="tutupSidebar()"></div>
+
+  <!-- ================================================
+       SIDEBAR
+  ================================================ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sidebar-logo">
+      <div class="badge">UMKM</div>
+      <h1>TokoKu</h1>
+      <p>Sistem Penjualan Digital</p>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-label">Menu Utama</div>
+      <div class="nav-btn aktif" id="menu-dashboard" onclick="pindahHalaman('dashboard'); tutupSidebar()">
+        <span class="ikon">📊</span> Dashboard
+      </div>
+      <div class="nav-btn" id="menu-produk" onclick="pindahHalaman('produk'); tutupSidebar()">
+        <span class="ikon">📦</span> Produk UMKM
+      </div>
+      <div class="nav-btn" id="menu-stok" onclick="pindahHalaman('stok'); tutupSidebar()">
+        <span class="ikon">🗃️</span> Stok Produk
+      </div>
+      <div class="nav-btn" id="menu-transaksi" onclick="pindahHalaman('transaksi'); tutupSidebar()">
+        <span class="ikon">🛒</span> Transaksi
+      </div>
+
+      <div class="nav-label">Laporan</div>
+      <div class="nav-btn" id="menu-laporan" onclick="pindahHalaman('laporan'); tutupSidebar()">
+        <span class="ikon">📋</span> Laporan Penjualan
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="info-toko">
+        <div class="nama">🏪 Toko Berkah Jaya</div>
+        <div class="jenis">Usaha Mikro · Surabaya</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ================================================
+       AREA KONTEN UTAMA
+  ================================================ -->
+  <main class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-kiri">
+        <button class="tombol-menu" onclick="toggleSidebar()">☰</button>
+        <div>
+          <h2 id="judul-halaman">Dashboard</h2>
+          <p id="sub-halaman">Ringkasan aktivitas toko Anda</p>
+        </div>
+      </div>
+      <span class="topbar-tanggal" id="teks-tanggal"></span>
+    </div>
+
+    <!-- ISI KONTEN -->
+    <div class="konten">
+
+      <!-- ============================================
+           HALAMAN 1: DASHBOARD
+      ============================================ -->
+      <div id="halaman-dashboard" class="halaman aktif">
+
+        <!-- Statistik Utama -->
+        <div class="grid-stat">
+          <div class="kartu-stat hijau">
+            <div class="stat-ikon">💰</div>
+            <div class="stat-label">Pendapatan Hari Ini</div>
+            <div class="stat-nilai" id="stat-pendapatan">Rp 0</div>
+            <div class="stat-sub">dari transaksi hari ini</div>
+          </div>
+          <div class="kartu-stat biru">
+            <div class="stat-ikon">🧾</div>
+            <div class="stat-label">Total Transaksi</div>
+            <div class="stat-nilai" id="stat-transaksi">0</div>
+            <div class="stat-sub">transaksi hari ini</div>
+          </div>
+          <div class="kartu-stat orange">
+            <div class="stat-ikon">📦</div>
+            <div class="stat-label">Produk Terdaftar</div>
+            <div class="stat-nilai" id="stat-produk">0</div>
+            <div class="stat-sub">total item produk</div>
+          </div>
+          <div class="kartu-stat merah">
+            <div class="stat-ikon">⚠️</div>
+            <div class="stat-label">Stok Menipis</div>
+            <div class="stat-nilai" id="stat-stok-rendah">0</div>
+            <div class="stat-sub">produk perlu direstok</div>
+          </div>
+        </div>
+
+        <!-- Tabel bawah dashboard -->
+        <div class="dashboard-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+
+          <!-- Transaksi Terakhir -->
+          <div class="kartu">
+            <div class="kartu-header">
+              <div>
+                <h3>🧾 Transaksi Terakhir</h3>
+                <p>5 transaksi terbaru</p>
+              </div>
+            </div>
+            <div class="tabel-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Transaksi</th>
+                    <th>Waktu</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-trx-terakhir"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Stok Menipis -->
+          <div class="kartu">
+            <div class="kartu-header">
+              <div>
+                <h3>📦 Produk Stok Menipis</h3>
+                <p>Produk yang perlu direstok</p>
+              </div>
+            </div>
+            <div class="tabel-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Produk</th>
+                    <th>Stok</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-stok-rendah"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================
+           HALAMAN 2: PRODUK
+      ============================================ -->
+      <div id="halaman-produk" class="halaman">
+
+        <div class="search-area no-print">
+          <div class="search-box">
+            <input type="text" id="cari-produk" placeholder="Cari nama atau kode produk..." oninput="tampilkanProduk()" />
+          </div>
+          <button class="tombol tombol-utama" onclick="bukaModalProduk()">➕ Tambah Produk</button>
+        </div>
+
+        <div class="kartu">
+          <div class="kartu-header">
+            <div>
+              <h3>📦 Daftar Produk UMKM</h3>
+              <p>Kelola semua produk yang dijual</p>
+            </div>
+          </div>
+          <div class="tabel-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Harga Beli</th>
+                  <th>Harga Jual</th>
+                  <th>Stok</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-produk"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================
+           HALAMAN 3: STOK
+      ============================================ -->
+      <div id="halaman-stok" class="halaman">
+
+        <div class="search-area no-print">
+          <div class="search-box">
+            <input type="text" id="cari-stok" placeholder="Cari produk..." oninput="tampilkanStok()" />
+          </div>
+          <button class="tombol tombol-utama" onclick="bukaModalTambahStok()">📥 Tambah Stok</button>
+        </div>
+
+        <!-- Mini stat stok -->
+        <div class="grid-stat" style="margin-bottom:14px;">
+          <div class="kartu-stat hijau">
+            <div class="stat-ikon">✅</div>
+            <div class="stat-label">Stok Aman</div>
+            <div class="stat-nilai" id="stok-aman">0</div>
+          </div>
+          <div class="kartu-stat kuning">
+            <div class="stat-ikon">⚠️</div>
+            <div class="stat-label">Stok Menipis</div>
+            <div class="stat-nilai" id="stok-menipis">0</div>
+          </div>
+          <div class="kartu-stat merah">
+            <div class="stat-ikon">❌</div>
+            <div class="stat-label">Stok Habis</div>
+            <div class="stat-nilai" id="stok-habis">0</div>
+          </div>
+          <div class="kartu-stat biru">
+            <div class="stat-ikon">📦</div>
+            <div class="stat-label">Total Produk</div>
+            <div class="stat-nilai" id="stok-total">0</div>
+          </div>
+        </div>
+
+        <div class="kartu">
+          <div class="kartu-header">
+            <div>
+              <h3>🗃️ Manajemen Stok Produk</h3>
+              <p>Pantau dan kelola stok semua produk</p>
+            </div>
+          </div>
+          <div class="tabel-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Produk</th>
+                  <th>Stok Saat Ini</th>
+                  <th>Min. Stok</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-stok"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ============================================
+           HALAMAN 4: TRANSAKSI
+      ============================================ -->
+      <div id="halaman-transaksi" class="halaman">
+
+        <div class="layout-transaksi">
+
+          <!-- Kiri: daftar produk -->
+          <div>
+            <div class="search-area no-print">
+              <div class="search-box" style="flex:1;">
+                <input type="text" id="cari-trx" placeholder="Cari produk..." oninput="tampilkanGridProduk()" />
+              </div>
+            </div>
+            <div class="grid-produk" id="grid-produk"></div>
+          </div>
+
+          <!-- Kanan: keranjang belanja -->
+          <div class="panel-keranjang" id="panel-keranjang">
+            <div class="keranjang-header" onclick="toggleKeranjang()">
+              <h3>🛒 Keranjang Belanja</h3>
+              <span class="jml-item" id="jml-keranjang">0 item</span>
+            </div>
+            <div class="keranjang-isi" id="isi-keranjang">
+              <div class="keranjang-kosong" id="keranjang-kosong">
+                <div class="ikon-kosong">🛍️</div>
+                <p>Pilih produk untuk ditambahkan</p>
+              </div>
+            </div>
+            <div class="keranjang-footer" id="footer-keranjang" style="display:none;">
+              <div class="baris-total">
+                <span>Subtotal</span>
+                <span class="mono" id="subtotal-keranjang">Rp 0</span>
+              </div>
+              <div class="baris-total besar">
+                <span>TOTAL</span>
+                <span id="total-keranjang">Rp 0</span>
+              </div>
+              <div class="form-group" style="margin-top:10px;">
+                <label>Uang Bayar (Rp)</label>
+                <input type="number" id="input-bayar" placeholder="Masukkan nominal..." oninput="hitungKembalian()" />
+              </div>
+              <div class="baris-total" id="baris-kembalian" style="display:none;">
+                <span>Kembalian</span>
+                <span class="mono" id="nilai-kembalian" style="color:var(--hijau); font-weight:800;">Rp 0</span>
+              </div>
+              <button
+                class="tombol tombol-utama"
+                style="width:100%; justify-content:center; margin-top:10px;"
+                onclick="prosesTransaksi()"
+              >
+                ✅ Proses Transaksi
+              </button>
+              <button
+                class="tombol tombol-biasa tombol-kecil"
+                style="width:100%; justify-content:center; margin-top:7px;"
+                onclick="kosongkanKeranjang()"
+              >
+                🗑️ Kosongkan Keranjang
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ============================================
+           HALAMAN 5: LAPORAN PENJUALAN
+      ============================================ -->
+      <div id="halaman-laporan" class="halaman">
+
+        <div class="laporan-header no-print">
+          <div>
+            <h3 style="font-size:14px; font-weight:800;">📋 Laporan Penjualan</h3>
+            <p style="font-size:11px; color:var(--teks3); margin-top:2px;">Riwayat semua transaksi</p>
+          </div>
+          <div class="filter-wrap">
+            <input type="date" id="filter-dari"   onchange="tampilkanLaporan()" />
+            <input type="date" id="filter-sampai" onchange="tampilkanLaporan()" />
+            <button class="tombol tombol-biasa tombol-kecil" onclick="resetFilter()">Reset</button>
+            <button class="tombol tombol-sukses tombol-kecil" onclick="window.print()">🖨️ Print Laporan</button>
+          </div>
+        </div>
+
+        <!-- Ringkasan laporan -->
+        <div class="grid-stat" style="margin-bottom:14px;">
+          <div class="kartu-stat hijau">
+            <div class="stat-ikon">💰</div>
+            <div class="stat-label">Total Pendapatan</div>
+            <div class="stat-nilai mono" id="lap-pendapatan">Rp 0</div>
+          </div>
+          <div class="kartu-stat biru">
+            <div class="stat-ikon">🧾</div>
+            <div class="stat-label">Jumlah Transaksi</div>
+            <div class="stat-nilai" id="lap-jumlah">0</div>
+          </div>
+          <div class="kartu-stat kuning">
+            <div class="stat-ikon">📦</div>
+            <div class="stat-label">Item Terjual</div>
+            <div class="stat-nilai" id="lap-item">0</div>
+          </div>
+          <div class="kartu-stat orange">
+            <div class="stat-ikon">📈</div>
+            <div class="stat-label">Rata-rata/Transaksi</div>
+            <div class="stat-nilai mono" id="lap-rata">Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Tabel detail transaksi -->
+        <div class="kartu">
+          <div class="kartu-header">
+            <div><h3>🧾 Detail Seluruh Transaksi</h3></div>
+          </div>
+          <div class="tabel-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Transaksi</th>
+                  <th>Tanggal & Waktu</th>
+                  <th>Item Dibeli</th>
+                  <th>Total</th>
+                  <th>Bayar</th>
+                  <th>Kembalian</th>
+                  <th class="no-print">Detail</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-laporan"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- /konten -->
+  </main>
+
+  <!-- ================================================
+       BOTTOM NAVIGATION (tampil di HP)
+  ================================================ -->
+  <nav class="bottom-nav">
+    <div class="bn-list">
+      <div class="bn-item aktif" id="bn-dashboard" onclick="pindahHalaman('dashboard')">
+        <span class="bn-ikon">📊</span>
+        <span>Dashboard</span>
+      </div>
+      <div class="bn-item" id="bn-produk" onclick="pindahHalaman('produk')">
+        <span class="bn-ikon">📦</span>
+        <span>Produk</span>
+      </div>
+      <div class="bn-item" id="bn-stok" onclick="pindahHalaman('stok')">
+        <span class="bn-ikon">🗃️</span>
+        <span>Stok</span>
+      </div>
+      <div class="bn-item" id="bn-transaksi" onclick="pindahHalaman('transaksi')">
+        <span class="bn-ikon">🛒</span>
+        <span>Transaksi</span>
+      </div>
+      <div class="bn-item" id="bn-laporan" onclick="pindahHalaman('laporan')">
+        <span class="bn-ikon">📋</span>
+        <span>Laporan</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================
+       MODAL: TAMBAH / EDIT PRODUK
+  ================================================ -->
+  <div class="modal-overlay" id="modal-produk">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="judul-modal-produk">➕ Tambah Produk Baru</h3>
+        <button class="modal-tutup" onclick="tutupModal('modal-produk')">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- ID tersembunyi untuk edit -->
+        <input type="hidden" id="form-produk-id" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kode Produk</label>
+            <input type="text" id="form-kode" placeholder="Contoh: PRD-001" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="form-kategori">
+              <option value="Makanan">🍔 Makanan</option>
+              <option value="Minuman">☕ Minuman</option>
+              <option value="Pakaian">👕 Pakaian</option>
+              <option value="Elektronik">📱 Elektronik</option>
+              <option value="Kerajinan">🎨 Kerajinan</option>
+              <option value="Lainnya">📦 Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nama Produk *</label>
+          <input type="text" id="form-nama" placeholder="Nama lengkap produk" />
+        </div>
+
+        <div class="form-group">
+          <label>Deskripsi Produk</label>
+          <textarea id="form-deskripsi" rows="2" placeholder="Deskripsi singkat produk..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Harga Beli (Rp) *</label>
+            <input type="number" id="form-harga-beli" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Harga Jual (Rp) *</label>
+            <input type="number" id="form-harga-jual" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Stok Awal</label>
+            <input type="number" id="form-stok" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Minimum Stok (alert)</label>
+            <input type="number" id="form-min-stok" placeholder="5" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Emoji Produk</label>
+          <input type="text" id="form-emoji" placeholder="📦" maxlength="2" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tombol tombol-biasa" onclick="tutupModal('modal-produk')">Batal</button>
+        <button class="tombol tombol-utama" onclick="simpanProduk()">💾 Simpan Produk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       MODAL: TAMBAH STOK
+  ================================================ -->
+  <div class="modal-overlay" id="modal-stok">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📥 Tambah Stok Produk</h3>
+        <button class="modal-tutup" onclick="tutupModal('modal-stok')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Pilih Produk</label>
+          <select id="form-stok-produk"></select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah Stok yang Ditambahkan</label>
+          <input type="number" id="form-stok-jumlah" placeholder="0" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Keterangan (opsional)</label>
+          <input type="text" id="form-stok-ket" placeholder="Contoh: Restock dari supplier ABC" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="tombol tombol-biasa" onclick="tutupModal('modal-stok')">Batal</button>
+        <button class="tombol tombol-utama" onclick="simpanTambahStok()">📥 Tambah Stok</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================
+       MODAL: DETAIL TRANSAKSI
+  ================================================ -->
+  <div class="modal-overlay" id="modal-detail">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🧾 Detail Transaksi</h3>
+        <button class="modal-tutup" onclick="tutupModal('modal-detail')">✕</button>
+      </div>
+      <div class="modal-body" id="isi-modal-detail"></div>
+      <div class="modal-footer">
+        <button class="tombol tombol-biasa" onclick="tutupModal('modal-detail')">Tutup</button>
+        <button class="tombol tombol-sukses" onclick="cetakStruk()">🖨️ Cetak Struk</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================================================
+       JAVASCRIPT
+  ================================================ -->
+  <script>
+
+    // ================================================
+    // DATA & PENYIMPANAN
+    // ================================================
+
+    // Ambil data dari localStorage (atau array kosong jika belum ada)
+    var daftarProduk   = JSON.parse(localStorage.getItem('umkm_produk')   || '[]');
+    var daftarTransaksi = JSON.parse(localStorage.getItem('umkm_transaksi') || '[]');
+
+    // Keranjang belanja (tidak disimpan ke localStorage)
+    var keranjang = [];
+
+    // Untuk menyimpan ID produk yang sedang diedit
+    var idProdukEdit = null;
+
+    // Untuk menyimpan ID transaksi yang sedang dilihat
+    var idTransaksiAktif = null;
+
+    // Isi data awal jika database masih kosong
+    if (daftarProduk.length === 0) {
+      daftarProduk = [
+        {
+          id: 'P001', kode: 'PRD-001', nama: 'Nasi Goreng Spesial',
+          kategori: 'Makanan', hargaBeli: 8000, hargaJual: 15000,
+          stok: 50, minStok: 10, deskripsi: 'Nasi goreng dengan telur dan ayam', emoji: '🍳'
+        },
+        {
+          id: 'P002', kode: 'PRD-002', nama: 'Es Teh Manis',
+          kategori: 'Minuman', hargaBeli: 2000, hargaJual: 5000,
+          stok: 100, minStok: 20, deskripsi: 'Teh manis segar dengan es batu', emoji: '🧊'
+        },
+        {
+          id: 'P003', kode: 'PRD-003', nama: 'Ayam Bakar',
+          kategori: 'Makanan', hargaBeli: 15000, hargaJual: 25000,
+          stok: 30, minStok: 5, deskripsi: 'Ayam bakar bumbu kecap pedas manis', emoji: '🍗'
+        },
+        {
+          id: 'P004', kode: 'PRD-004', nama: 'Kerupuk Udang',
+          kategori: 'Makanan', hargaBeli: 5000, hargaJual: 10000,
+          stok: 3, minStok: 10, deskripsi: 'Kerupuk udang renyah dan gurih', emoji: '🦐'
+        },
+        {
+          id: 'P005', kode: 'PRD-005', nama: 'Kopi Susu',
+          kategori: 'Minuman', hargaBeli: 5000, hargaJual: 12000,
+          stok: 0, minStok: 10, deskripsi: 'Kopi susu kekinian yang hits', emoji: '☕'
+        },
+        {
+          id: 'P006', kode: 'PRD-006', nama: 'Mie Goreng',
+          kategori: 'Makanan', hargaBeli: 7000, hargaJual: 13000,
+          stok: 40, minStok: 10, deskripsi: 'Mie goreng dengan bumbu spesial', emoji: '🍜'
+        }
+      ];
+      simpanData();
+    }
+
+    // Fungsi simpan semua data ke localStorage
+    function simpanData() {
+      localStorage.setItem('umkm_produk',    JSON.stringify(daftarProduk));
+      localStorage.setItem('umkm_transaksi', JSON.stringify(daftarTransaksi));
+    }
+
+
+    // ================================================
+    // FUNGSI HELPER
+    // ================================================
+
+    // Format angka ke format Rupiah
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka).toLocaleString('id-ID');
+    }
+
+    // Buat ID unik sederhana
+    function buatId() {
+      return Date.now().toString(36).toUpperCase().slice(-6);
+    }
+
+    // Format waktu ke tampilan yang mudah dibaca
+    function formatWaktu(waktuISO) {
+      var d = new Date(waktuISO);
+      var tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      var jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      return tgl + ' ' + jam;
+    }
+
+    // Tampilkan notifikasi toast
+    function tampilkanNotif(pesan, tipe) {
+      if (!tipe) tipe = 'sukses';
+      var el = document.createElement('div');
+      el.className = 'notifikasi ' + tipe;
+      var ikon = tipe === 'sukses' ? '✅' : '❌';
+      el.innerHTML = ikon + ' ' + pesan;
+      document.body.appendChild(el);
+      setTimeout(function () { el.remove(); }, 3000);
+    }
+
+    // Buka modal
+    function bukaModal(idModal) {
+      document.getElementById(idModal).classList.add('aktif');
+    }
+
+    // Tutup modal
+    function tutupModal(idModal) {
+      document.getElementById(idModal).classList.remove('aktif');
+    }
+
+
+    // ================================================
+    // NAVIGASI HALAMAN
+    // ================================================
+
+    // Data meta untuk setiap halaman
+    var infoHalaman = {
+      dashboard  : { judul: 'Dashboard',           sub: 'Ringkasan aktivitas toko Anda' },
+      produk     : { judul: 'Produk UMKM',         sub: 'Kelola semua data produk' },
+      stok       : { judul: 'Stok Produk',         sub: 'Monitor dan tambah stok produk' },
+      transaksi  : { judul: 'Transaksi',            sub: 'Proses penjualan produk' },
+      laporan    : { judul: 'Laporan Penjualan',    sub: 'Lihat dan cetak laporan penjualan' }
+    };
+
+    // Fungsi pindah halaman
+    function pindahHalaman(namaHalaman) {
+
+      // Sembunyikan semua halaman
+      var semuaHalaman = document.querySelectorAll('.halaman');
+      semuaHalaman.forEach(function (h) {
+        h.classList.remove('aktif');
+      });
+
+      // Tampilkan halaman yang dipilih
+      document.getElementById('halaman-' + namaHalaman).classList.add('aktif');
+
+      // Update aktif di sidebar
+      var semuaMenu = document.querySelectorAll('.nav-btn');
+      semuaMenu.forEach(function (m) { m.classList.remove('aktif'); });
+      var elMenu = document.getElementById('menu-' + namaHalaman);
+      if (elMenu) elMenu.classList.add('aktif');
+
+      // Update aktif di bottom nav
+      var semuaBn = document.querySelectorAll('.bn-item');
+      semuaBn.forEach(function (b) { b.classList.remove('aktif'); });
+      var elBn = document.getElementById('bn-' + namaHalaman);
+      if (elBn) elBn.classList.add('aktif');
+
+      // Update judul topbar
+      document.getElementById('judul-halaman').textContent = infoHalaman[namaHalaman].judul;
+      document.getElementById('sub-halaman').textContent   = infoHalaman[namaHalaman].sub;
+
+      // Render konten sesuai halaman
+      if (namaHalaman === 'dashboard')  renderDashboard();
+      if (namaHalaman === 'produk')     tampilkanProduk();
+      if (namaHalaman === 'stok')       tampilkanStok();
+      if (namaHalaman === 'transaksi')  tampilkanGridProduk();
+      if (namaHalaman === 'laporan')    tampilkanLaporan();
+    }
+
+
+    // ================================================
+    // SIDEBAR (toggle untuk mobile)
+    // ================================================
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('aktif');
+      document.getElementById('overlay').classList.toggle('aktif');
+    }
+
+    function tutupSidebar() {
+      document.getElementById('sidebar').classList.remove('aktif');
+      document.getElementById('overlay').classList.remove('aktif');
+    }
+
+
+    // ================================================
+    // HALAMAN: DASHBOARD
+    // ================================================
+
+    function renderDashboard() {
+      var hari  = new Date().toDateString();
+
+      // Filter transaksi hari ini
+      var trxHariIni = daftarTransaksi.filter(function (t) {
+        return new Date(t.waktu).toDateString() === hari;
+      });
+
+      // Hitung total pendapatan hari ini
+      var totalPendapatan = trxHariIni.reduce(function (total, t) {
+        return total + t.total;
+      }, 0);
+
+      // Hitung produk stok menipis
+      var produkMenipis = daftarProduk.filter(function (p) {
+        return p.stok <= p.minStok;
+      });
+
+      // Update angka statistik
+      document.getElementById('stat-pendapatan').textContent   = formatRupiah(totalPendapatan);
+      document.getElementById('stat-transaksi').textContent    = trxHariIni.length;
+      document.getElementById('stat-produk').textContent       = daftarProduk.length;
+      document.getElementById('stat-stok-rendah').textContent  = produkMenipis.length;
+
+      // --- Tabel Transaksi Terakhir ---
+      var trxTerbaru = [...daftarTransaksi].reverse().slice(0, 5);
+      var tbodyTrx   = document.getElementById('tbl-trx-terakhir');
+
+      if (trxTerbaru.length === 0) {
+        tbodyTrx.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--teks3);padding:20px;font-size:12px;">Belum ada transaksi 📭</td></tr>';
+      } else {
+        tbodyTrx.innerHTML = trxTerbaru.map(function (t) {
+          return '<tr>'
+            + '<td><span class="mono" style="font-size:10px;">' + t.id + '</span></td>'
+            + '<td style="font-size:11px;">' + formatWaktu(t.waktu) + '</td>'
+            + '<td><span class="mono" style="font-size:11px;">' + formatRupiah(t.total) + '</span></td>'
+            + '<td><span class="badge badge-hijau">✅ Lunas</span></td>'
+            + '</tr>';
+        }).join('');
+      }
+
+      // --- Tabel Stok Menipis ---
+      var tbodyStok = document.getElementById('tbl-stok-rendah');
+
+      if (produkMenipis.length === 0) {
+        tbodyStok.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--teks3);padding:20px;font-size:12px;">Semua stok aman ✅</td></tr>';
+      } else {
+        tbodyStok.innerHTML = produkMenipis.map(function (p) {
+          var badgeCls = p.stok === 0 ? 'badge-merah' : 'badge-kuning';
+          var status   = p.stok === 0 ? '❌ Habis' : '⚠️ Menipis';
+          return '<tr>'
+            + '<td style="font-size:12px;">' + p.emoji + ' ' + p.nama + '</td>'
+            + '<td class="mono">' + p.stok + '</td>'
+            + '<td><span class="badge ' + badgeCls + '">' + status + '</span></td>'
+            + '</tr>';
+        }).join('');
+      }
+    }
+
+
+    // ================================================
+    // HALAMAN: PRODUK
+    // ================================================
+
+    function tampilkanProduk() {
+      var kata = (document.getElementById('cari-produk').value || '').toLowerCase();
+
+      // Filter berdasarkan kata kunci
+      var hasil = daftarProduk.filter(function (p) {
+        return p.nama.toLowerCase().includes(kata) || p.kode.toLowerCase().includes(kata);
+      });
+
+      var tbody = document.getElementById('tbl-produk');
+
+      if (hasil.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--teks3);padding:20px;font-size:12px;">Tidak ada produk ditemukan</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = hasil.map(function (p) {
+        // Tentukan warna badge stok
+        var stokCls;
+        if (p.stok === 0)          stokCls = 'badge-merah';
+        else if (p.stok <= p.minStok) stokCls = 'badge-kuning';
+        else                          stokCls = 'badge-hijau';
+
+        return '<tr>'
+          + '<td><span class="mono" style="font-size:10px;">' + p.kode + '</span></td>'
+          + '<td>'
+            + '<span style="font-size:16px;">' + p.emoji + '</span>'
+            + ' <strong>' + p.nama + '</strong>'
+            + '<br><span style="font-size:10px;color:var(--teks3);">' + (p.deskripsi || '') + '</span>'
+          + '</td>'
+          + '<td><span class="badge badge-biru">' + p.kategori + '</span></td>'
+          + '<td><span class="mono" style="font-size:11px;">' + formatRupiah(p.hargaBeli) + '</span></td>'
+          + '<td><span class="mono" style="font-size:11px;color:var(--hijau);font-weight:800;">' + formatRupiah(p.hargaJual) + '</span></td>'
+          + '<td><span class="badge ' + stokCls + '">' + p.stok + '</span></td>'
+          + '<td style="white-space:nowrap;">'
+            + '<button class="tombol tombol-biasa tombol-ikon" onclick="editProduk(\'' + p.id + '\')" title="Edit">✏️</button> '
+            + '<button class="tombol tombol-hapus tombol-ikon" onclick="hapusProduk(\'' + p.id + '\')" title="Hapus">🗑️</button>'
+          + '</td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    // Buka modal untuk tambah produk baru
+    function bukaModalProduk() {
+      idProdukEdit = null;
+      document.getElementById('judul-modal-produk').textContent = '➕ Tambah Produk Baru';
+
+      // Kosongkan semua field form
+      ['form-produk-id','form-kode','form-nama','form-deskripsi','form-harga-beli','form-harga-jual','form-stok'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('form-min-stok').value = '5';
+      document.getElementById('form-emoji').value    = '📦';
+
+      bukaModal('modal-produk');
+    }
+
+    // Buka modal untuk edit produk
+    function editProduk(idProduk) {
+      var produk = daftarProduk.find(function (p) { return p.id === idProduk; });
+      if (!produk) return;
+
+      idProdukEdit = idProduk;
+      document.getElementById('judul-modal-produk').textContent = '✏️ Edit Produk';
+
+      // Isi field form dengan data produk
+      document.getElementById('form-produk-id').value   = produk.id;
+      document.getElementById('form-kode').value        = produk.kode;
+      document.getElementById('form-nama').value        = produk.nama;
+      document.getElementById('form-kategori').value    = produk.kategori;
+      document.getElementById('form-deskripsi').value   = produk.deskripsi || '';
+      document.getElementById('form-harga-beli').value  = produk.hargaBeli;
+      document.getElementById('form-harga-jual').value  = produk.hargaJual;
+      document.getElementById('form-stok').value        = produk.stok;
+      document.getElementById('form-min-stok').value    = produk.minStok;
+      document.getElementById('form-emoji').value       = produk.emoji;
+
+      bukaModal('modal-produk');
+    }
+
+    // Simpan produk (tambah atau edit)
+    function simpanProduk() {
+      var nama      = document.getElementById('form-nama').value.trim();
+      var hargaJual = parseFloat(document.getElementById('form-harga-jual').value);
+
+      // Validasi
+      if (!nama) {
+        tampilkanNotif('Nama produk wajib diisi!', 'error');
+        return;
+      }
+      if (!hargaJual || hargaJual <= 0) {
+        tampilkanNotif('Harga jual wajib diisi!', 'error');
+        return;
+      }
+
+      var dataProduk = {
+        id        : idProdukEdit || buatId(),
+        kode      : document.getElementById('form-kode').value || 'PRD-' + buatId(),
+        nama      : nama,
+        kategori  : document.getElementById('form-kategori').value,
+        deskripsi : document.getElementById('form-deskripsi').value,
+        hargaBeli : parseFloat(document.getElementById('form-harga-beli').value) || 0,
+        hargaJual : hargaJual,
+        stok      : parseInt(document.getElementById('form-stok').value)     || 0,
+        minStok   : parseInt(document.getElementById('form-min-stok').value) || 5,
+        emoji     : document.getElementById('form-emoji').value || '📦'
+      };
+
+      if (idProdukEdit) {
+        // Update produk yang ada
+        var index = daftarProduk.findIndex(function (p) { return p.id === idProdukEdit; });
+        daftarProduk[index] = dataProduk;
+        tampilkanNotif('Produk berhasil diperbarui!', 'sukses');
+      } else {
+        // Tambah produk baru
+        daftarProduk.push(dataProduk);
+        tampilkanNotif('Produk baru berhasil ditambahkan!', 'sukses');
+      }
+
+      simpanData();
+      tutupModal('modal-produk');
+      tampilkanProduk();
+    }
+
+    // Hapus produk
+    function hapusProduk(idProduk) {
+      if (!confirm('Yakin ingin menghapus produk ini?')) return;
+      daftarProduk = daftarProduk.filter(function (p) { return p.id !== idProduk; });
+      simpanData();
+      tampilkanProduk();
+      tampilkanNotif('Produk berhasil dihapus.', 'sukses');
+    }
+
+
+    // ================================================
+    // HALAMAN: STOK
+    // ================================================
+
+    function tampilkanStok() {
+      var kata = (document.getElementById('cari-stok').value || '').toLowerCase();
+      var hasil = daftarProduk.filter(function (p) {
+        return p.nama.toLowerCase().includes(kata);
+      });
+
+      // Hitung angka statistik stok
+      var aman   = daftarProduk.filter(function (p) { return p.stok > p.minStok; }).length;
+      var menipis = daftarProduk.filter(function (p) { return p.stok > 0 && p.stok <= p.minStok; }).length;
+      var habis  = daftarProduk.filter(function (p) { return p.stok === 0; }).length;
+
+      document.getElementById('stok-aman').textContent    = aman;
+      document.getElementById('stok-menipis').textContent = menipis;
+      document.getElementById('stok-habis').textContent   = habis;
+      document.getElementById('stok-total').textContent   = daftarProduk.length;
+
+      var tbody = document.getElementById('tbl-stok');
+      tbody.innerHTML = hasil.map(function (p) {
+
+        // Tentukan warna dan teks status
+        var statusCls, statusTeks;
+        if (p.stok === 0) {
+          statusCls  = 'badge-merah';
+          statusTeks = '❌ Habis';
+        } else if (p.stok <= p.minStok) {
+          statusCls  = 'badge-kuning';
+          statusTeks = '⚠️ Menipis';
+        } else {
+          statusCls  = 'badge-hijau';
+          statusTeks = '✅ Aman';
+        }
+
+        // Warna angka stok
+        var warnaNilai;
+        if (p.stok === 0)          warnaNilai = 'var(--merah)';
+        else if (p.stok <= p.minStok) warnaNilai = 'var(--kuning)';
+        else                          warnaNilai = 'var(--hijau)';
+
+        return '<tr>'
+          + '<td><span class="mono" style="font-size:10px;">' + p.kode + '</span></td>'
+          + '<td>' + p.emoji + ' <strong>' + p.nama + '</strong></td>'
+          + '<td><span style="font-family:JetBrains Mono,monospace;font-size:20px;font-weight:900;color:' + warnaNilai + ';">' + p.stok + '</span></td>'
+          + '<td class="mono">' + p.minStok + '</td>'
+          + '<td><span class="badge ' + statusCls + '">' + statusTeks + '</span></td>'
+          + '<td><button class="tombol tombol-sukses tombol-kecil" onclick="bukaModalTambahStokUntuk(\'' + p.id + '\')">📥 Tambah</button></td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    // Buka modal tambah stok
+    function bukaModalTambahStok() {
+      var elPilih = document.getElementById('form-stok-produk');
+      elPilih.innerHTML = daftarProduk.map(function (p) {
+        return '<option value="' + p.id + '">' + p.emoji + ' ' + p.nama + ' (stok: ' + p.stok + ')</option>';
+      }).join('');
+      document.getElementById('form-stok-jumlah').value = '';
+      document.getElementById('form-stok-ket').value    = '';
+      bukaModal('modal-stok');
+    }
+
+    // Buka modal tambah stok langsung untuk produk tertentu
+    function bukaModalTambahStokUntuk(idProduk) {
+      bukaModalTambahStok();
+      document.getElementById('form-stok-produk').value = idProduk;
+    }
+
+    // Simpan tambah stok
+    function simpanTambahStok() {
+      var idProduk = document.getElementById('form-stok-produk').value;
+      var jumlah   = parseInt(document.getElementById('form-stok-jumlah').value);
+
+      if (!jumlah || jumlah <= 0) {
+        tampilkanNotif('Jumlah stok tidak valid!', 'error');
+        return;
+      }
+
+      var index = daftarProduk.findIndex(function (p) { return p.id === idProduk; });
+      daftarProduk[index].stok += jumlah;
+
+      simpanData();
+      tutupModal('modal-stok');
+      tampilkanStok();
+      tampilkanNotif('Stok berhasil ditambah ' + jumlah + ' unit untuk ' + daftarProduk[index].nama, 'sukses');
+    }
+
+
+    // ================================================
+    // HALAMAN: TRANSAKSI
+    // ================================================
+
+    // Tampilkan grid produk untuk dipilih
+    function tampilkanGridProduk() {
+      var kata  = (document.getElementById('cari-trx').value || '').toLowerCase();
+      var hasil = daftarProduk.filter(function (p) {
+        return p.nama.toLowerCase().includes(kata);
+      });
+
+      var grid = document.getElementById('grid-produk');
+      grid.innerHTML = hasil.map(function (p) {
+        var cls = p.stok === 0 ? 'habis' : '';
+        var onClick = p.stok > 0 ? 'tambahKeKeranjang(\'' + p.id + '\')' : '';
+        return '<div class="kartu-produk ' + cls + '" onclick="' + onClick + '">'
+          + '<div class="emoji">' + p.emoji + '</div>'
+          + '<div class="nama">' + p.nama + '</div>'
+          + '<div class="harga">' + formatRupiah(p.hargaJual) + '</div>'
+          + '<div class="sisa-stok">' + (p.stok === 0 ? '❌ Habis' : '📦 Stok: ' + p.stok) + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    // Tambah produk ke keranjang
+    function tambahKeKeranjang(idProduk) {
+      var produk = daftarProduk.find(function (p) { return p.id === idProduk; });
+      if (!produk || produk.stok === 0) return;
+
+      // Cek apakah sudah ada di keranjang
+      var itemAda = keranjang.find(function (k) { return k.id === idProduk; });
+
+      if (itemAda) {
+        // Tambah qty jika stok masih ada
+        if (itemAda.qty >= produk.stok) {
+          tampilkanNotif('Stok tidak mencukupi!', 'error');
+          return;
+        }
+        itemAda.qty++;
+      } else {
+        // Tambah item baru
+        keranjang.push({
+          id    : produk.id,
+          nama  : produk.nama,
+          emoji : produk.emoji,
+          harga : produk.hargaJual,
+          qty   : 1
+        });
+      }
+
+      renderKeranjang();
+
+      // Otomatis buka panel keranjang di HP
+      if (window.innerWidth <= 640) {
+        document.getElementById('panel-keranjang').classList.add('aktif');
+      }
+    }
+
+    // Update qty item di keranjang
+    function updateQty(idProduk, delta) {
+      var item   = keranjang.find(function (k) { return k.id === idProduk; });
+      var produk = daftarProduk.find(function (p) { return p.id === idProduk; });
+      if (!item) return;
+
+      item.qty += delta;
+
+      if (item.qty <= 0) {
+        // Hapus dari keranjang jika qty jadi 0
+        keranjang = keranjang.filter(function (k) { return k.id !== idProduk; });
+      } else if (item.qty > produk.stok) {
+        item.qty = produk.stok;
+        tampilkanNotif('Stok tidak mencukupi!', 'error');
+      }
+
+      renderKeranjang();
+    }
+
+    // Kosongkan seluruh keranjang
+    function kosongkanKeranjang() {
+      keranjang = [];
+      renderKeranjang();
+    }
+
+    // Toggle buka/tutup panel keranjang (untuk HP)
+    function toggleKeranjang() {
+      if (window.innerWidth > 640) return;
+      document.getElementById('panel-keranjang').classList.toggle('aktif');
+    }
+
+    // Render tampilan keranjang
+    function renderKeranjang() {
+      var kosong    = keranjang.length === 0;
+      var elKosong  = document.getElementById('keranjang-kosong');
+      var elFooter  = document.getElementById('footer-keranjang');
+      var elJml     = document.getElementById('jml-keranjang');
+      var elIsi     = document.getElementById('isi-keranjang');
+
+      // Update jumlah item di header keranjang
+      elJml.textContent = kosong ? '0 item' : keranjang.length + ' item';
+
+      if (kosong) {
+        elKosong.style.display = 'block';
+        elFooter.style.display = 'none';
+        elIsi.innerHTML = '<div class="keranjang-kosong" id="keranjang-kosong"><div class="ikon-kosong">🛍️</div><p>Pilih produk untuk ditambahkan</p></div>';
+        return;
+      }
+
+      // Render daftar item
+      elIsi.innerHTML = keranjang.map(function (item) {
+        return '<div class="item-keranjang">'
+          + '<span style="font-size:18px;">' + item.emoji + '</span>'
+          + '<div class="item-info">'
+            + '<div class="item-nama">' + item.nama + '</div>'
+            + '<div class="item-harga">' + formatRupiah(item.harga) + ' ×' + item.qty + ' = ' + formatRupiah(item.harga * item.qty) + '</div>'
+          + '</div>'
+          + '<div class="kontrol-qty">'
+            + '<button class="btn-qty" onclick="updateQty(\'' + item.id + '\', -1)">−</button>'
+            + '<span class="angka-qty">' + item.qty + '</span>'
+            + '<button class="btn-qty" onclick="updateQty(\'' + item.id + '\', 1)">+</button>'
+          + '</div>'
+          + '<button class="btn-hapus-item" onclick="keranjang=keranjang.filter(function(k){return k.id!==\'' + item.id + '\'});renderKeranjang()">✕</button>'
+          + '</div>';
+      }).join('');
+
+      // Hitung dan tampilkan total
+      var total = keranjang.reduce(function (sum, item) {
+        return sum + item.harga * item.qty;
+      }, 0);
+
+      document.getElementById('subtotal-keranjang').textContent = formatRupiah(total);
+      document.getElementById('total-keranjang').textContent    = formatRupiah(total);
+      document.getElementById('input-bayar').value = '';
+      document.getElementById('baris-kembalian').style.display = 'none';
+
+      elFooter.style.display = 'block';
+    }
+
+    // Hitung kembalian saat input bayar berubah
+    function hitungKembalian() {
+      var total = keranjang.reduce(function (sum, item) {
+        return sum + item.harga * item.qty;
+      }, 0);
+
+      var bayar = parseFloat(document.getElementById('input-bayar').value.replace(/\./g, '').replace(/,/g, '.')) || 0;
+      var kembalian = bayar - total;
+
+      document.getElementById('baris-kembalian').style.display = bayar > 0 ? 'flex' : 'none';
+      document.getElementById('nilai-kembalian').textContent   = formatRupiah(Math.max(0, kembalian));
+      document.getElementById('nilai-kembalian').style.color   = kembalian >= 0 ? 'var(--hijau)' : 'var(--merah)';
+    }
+
+    // Proses transaksi (bayar)
+    function prosesTransaksi() {
+      if (keranjang.length === 0) {
+        tampilkanNotif('Keranjang masih kosong!', 'error');
+        return;
+      }
+
+      var total = keranjang.reduce(function (sum, item) {
+        return sum + item.harga * item.qty;
+      }, 0);
+
+      var bayar = parseFloat(document.getElementById('input-bayar').value.replace(/\./g, '').replace(/,/g, '.')) || 0;
+      
+      if (bayar < total) {
+        tampilkanNotif('Uang bayar kurang dari total!', 'error');
+        return;
+      }
+
+      // Buat data transaksi
+      var transaksi = {
+        id        : 'TRX-' + buatId(),
+        waktu     : new Date().toISOString(),
+        items     : keranjang.map(function (k) { return Object.assign({}, k); }),
+        total     : total,
+        bayar     : bayar,
+        kembalian : bayar - total
+      };
+
+      // Kurangi stok produk
+      keranjang.forEach(function (item) {
+        var index = daftarProduk.findIndex(function (p) { return p.id === item.id; });
+        daftarProduk[index].stok -= item.qty;
+      });
+
+      // Simpan transaksi
+      daftarTransaksi.push(transaksi);
+      simpanData();
+
+      // Simpan ID transaksi untuk cetak struk
+      idTransaksiAktif = transaksi.id;
+
+      // Reset keranjang
+      keranjang = [];
+      renderKeranjang();
+      tampilkanGridProduk();
+
+      // Tutup panel keranjang di HP
+      document.getElementById('panel-keranjang').classList.remove('aktif');
+
+      tampilkanNotif(transaksi.id + ' berhasil! Kembalian: ' + formatRupiah(transaksi.kembalian), 'sukses');
+
+      // Otomatis tampilkan detail transaksi
+      setTimeout(function () { lihatDetailTransaksi(transaksi.id); }, 600);
+    }
+
+
+    // ================================================
+    // HALAMAN: LAPORAN
+    // ================================================
+
+    function tampilkanLaporan() {
+      var dari   = document.getElementById('filter-dari').value;
+      var sampai = document.getElementById('filter-sampai').value;
+
+      // Urutkan dari terbaru
+      var hasil = [...daftarTransaksi].reverse();
+
+      // Filter tanggal
+      if (dari) {
+        hasil = hasil.filter(function (t) {
+          return new Date(t.waktu) >= new Date(dari);
+        });
+      }
+      if (sampai) {
+        hasil = hasil.filter(function (t) {
+          return new Date(t.waktu) <= new Date(sampai + 'T23:59:59');
+        });
+      }
+
+      // Hitung ringkasan
+      var totalPend = hasil.reduce(function (s, t) { return s + t.total; }, 0);
+      var totalItem = hasil.reduce(function (s, t) {
+        return s + t.items.reduce(function (si, i) { return si + i.qty; }, 0);
+      }, 0);
+      var rataRata  = hasil.length > 0 ? Math.round(totalPend / hasil.length) : 0;
+
+      document.getElementById('lap-pendapatan').textContent = formatRupiah(totalPend);
+      document.getElementById('lap-jumlah').textContent     = hasil.length;
+      document.getElementById('lap-item').textContent       = totalItem;
+      document.getElementById('lap-rata').textContent       = formatRupiah(rataRata);
+
+      // Render tabel
+      var tbody = document.getElementById('tbl-laporan');
+      if (hasil.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--teks3);padding:20px;font-size:12px;">Tidak ada transaksi ditemukan 📭</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = hasil.map(function (t) {
+        var ringkasanItem = t.items.map(function (i) { return i.emoji + i.qty; }).join(' ');
+        return '<tr>'
+          + '<td><span class="mono" style="font-size:10px;">' + t.id + '</span></td>'
+          + '<td style="font-size:11px;">' + formatWaktu(t.waktu) + '</td>'
+          + '<td style="font-size:11px;">' + ringkasanItem + '</td>'
+          + '<td><span class="mono" style="color:var(--hijau);font-weight:800;font-size:11px;">' + formatRupiah(t.total) + '</span></td>'
+          + '<td><span class="mono" style="font-size:11px;">' + formatRupiah(t.bayar) + '</span></td>'
+          + '<td><span class="mono" style="color:var(--hijau);font-size:11px;">' + formatRupiah(t.kembalian) + '</span></td>'
+          + '<td class="no-print"><button class="tombol tombol-biasa tombol-kecil" onclick="lihatDetailTransaksi(\'' + t.id + '\')">📋 Detail</button></td>'
+          + '</tr>';
+      }).join('');
+    }
+
+    function resetFilter() {
+      document.getElementById('filter-dari').value   = '';
+      document.getElementById('filter-sampai').value = '';
+      tampilkanLaporan();
+    }
+
+    // Lihat detail transaksi
+    function lihatDetailTransaksi(idTransaksi) {
+      var trx = daftarTransaksi.find(function (t) { return t.id === idTransaksi; });
+      if (!trx) return;
+
+      idTransaksiAktif = idTransaksi;
+
+      var isiModal = document.getElementById('isi-modal-detail');
+      isiModal.innerHTML =
+        '<div style="background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">'
+          + '<div style="display:flex;justify-content:space-between;margin-bottom:3px;">'
+            + '<span style="font-size:11px;color:var(--teks3);">No. Transaksi</span>'
+            + '<span class="mono" style="font-weight:800;font-size:12px;">' + trx.id + '</span>'
+          + '</div>'
+          + '<div style="display:flex;justify-content:space-between;">'
+            + '<span style="font-size:11px;color:var(--teks3);">Waktu</span>'
+            + '<span style="font-size:11px;font-weight:700;">' + formatWaktu(trx.waktu) + '</span>'
+          + '</div>'
+        + '</div>'
+
+        + '<div class="tabel-wrapper"><table style="min-width:280px;">'
+          + '<thead><tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr></thead>'
+          + '<tbody>'
+          + trx.items.map(function (item) {
+              return '<tr>'
+                + '<td style="font-size:12px;">' + item.emoji + ' ' + item.nama + '</td>'
+                + '<td class="mono" style="font-size:11px;">' + formatRupiah(item.harga) + '</td>'
+                + '<td style="text-align:center;font-weight:800;">' + item.qty + '</td>'
+                + '<td class="mono" style="font-weight:800;font-size:11px;">' + formatRupiah(item.harga * item.qty) + '</td>'
+                + '</tr>';
+            }).join('')
+          + '</tbody>'
+        + '</table></div>'
+
+        + '<div style="background:var(--bg);border:2px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-top:13px;">'
+          + '<div class="baris-total"><span>Total</span><span class="mono">' + formatRupiah(trx.total) + '</span></div>'
+          + '<div class="baris-total"><span>Uang Bayar</span><span class="mono">' + formatRupiah(trx.bayar) + '</span></div>'
+          + '<div class="baris-total besar"><span>Kembalian</span><span style="color:var(--hijau);">' + formatRupiah(trx.kembalian) + '</span></div>'
+        + '</div>';
+
+      bukaModal('modal-detail');
+    }
+
+    // Cetak struk transaksi
+    function cetakStruk() {
+      var trx = daftarTransaksi.find(function (t) { return t.id === idTransaksiAktif; });
+      if (!trx) return;
+
+      var popup = window.open('', '', 'width=380,height=620');
+      popup.document.write(
+        '<html><head><title>Struk - ' + trx.id + '</title>'
+        + '<style>'
+        + 'body { font-family: "Courier New", monospace; max-width: 340px; margin: 0 auto; padding: 16px; font-size: 12px; }'
+        + '.tengah { text-align: center; }'
+        + '.baris  { display: flex; justify-content: space-between; margin: 3px 0; }'
+        + '.garis  { border: none; border-top: 1px dashed #000; margin: 8px 0; }'
+        + '.tebal  { font-weight: bold; }'
+        + '.besar  { font-size: 15px; }'
+        + '</style></head><body>'
+        + '<div class="tengah">'
+          + '<div class="tebal besar">TOKO BERKAH JAYA</div>'
+          + '<div>Jl. Pahlawan No. 17, Surabaya</div>'
+          + '<div>Telp: 081234567890</div>'
+        + '</div>'
+        + '<hr class="garis">'
+        + '<div class="baris"><span>No.</span><span>' + trx.id + '</span></div>'
+        + '<div class="baris"><span>Waktu</span><span>' + formatWaktu(trx.waktu) + '</span></div>'
+        + '<hr class="garis">'
+        + trx.items.map(function (item) {
+            return '<div class="baris"><span>' + item.emoji + ' ' + item.nama + '</span></div>'
+              + '<div class="baris">'
+                + '<span>  ' + item.qty + ' x ' + item.harga.toLocaleString('id-ID') + '</span>'
+                + '<span>' + (item.harga * item.qty).toLocaleString('id-ID') + '</span>'
+              + '</div>';
+          }).join('')
+        + '<hr class="garis">'
+        + '<div class="baris tebal"><span>TOTAL</span><span>Rp ' + trx.total.toLocaleString('id-ID') + '</span></div>'
+        + '<div class="baris"><span>Bayar</span><span>Rp ' + trx.bayar.toLocaleString('id-ID') + '</span></div>'
+        + '<div class="baris tebal"><span>Kembali</span><span>Rp ' + trx.kembalian.toLocaleString('id-ID') + '</span></div>'
+        + '<hr class="garis">'
+        + '<div class="tengah" style="margin-top:10px;">'
+          + '<div>Terima kasih telah berbelanja!</div>'
+          + '<div style="font-size:10px;margin-top:4px;">Barang yang sudah dibeli tidak dapat dikembalikan</div>'
+        + '</div>'
+        + '</body></html>'
+      );
+      popup.document.close();
+      popup.print();
+    }
+
+
+    // ================================================
+    // INISIALISASI SAAT HALAMAN DIMUAT
+    // ================================================
+
+    // Tampilkan tanggal sekarang di topbar
+    document.getElementById('teks-tanggal').textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+    });
+
+    // Render halaman pertama (dashboard)
+    renderDashboard();
+
+    // Tutup modal saat klik overlay
+    document.querySelectorAll('.modal-overlay').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target === el) el.classList.remove('aktif');
+      });
+    });
+
+  </script>
+
+</body>
+</html>
